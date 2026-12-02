@@ -34,7 +34,7 @@ use IEEE.MATH_REAL.ALL;
 
 entity pmw_detector is
   generic (
-    CLK_FREQ_HZ     : integer := 100_000_000;
+    CLK_FREQ_HZ     : integer := 125_000_000;
     PWM_FREQ_HZ     : integer := 1_000;
     PWM_RES_BITS    : integer := 8
   );
@@ -42,8 +42,7 @@ entity pmw_detector is
     clk             : in std_logic;
     reset           : in std_logic;
     duty_cycle      : in unsigned(PWM_RES_BITS - 1 downto 0);
-    pwm_out         : out std_logic;
-    clk_div_out     : out std_logic
+    pwm_out         : out std_logic
   );
 end pmw_detector;
 
@@ -56,7 +55,6 @@ architecture rtl of pmw_detector is
     signal presc_count       : unsigned(PRESC_BITS - 1 downto 0);
     signal pwm_count        : unsigned(PWM_RES_BITS - 1 downto 0);
     signal ce               : std_logic;
-    signal clk_div_reg      : std_logic;
 
 begin
 
@@ -65,15 +63,13 @@ begin
         if rising_edge(clk) then
             if reset = '1' then
                 presc_count  <= (others => '0');
-                ce          <= '0';
-                clk_div_reg <= '0';
+                ce           <= '0';
             else
-                ce          <= '0';
+                ce           <= '0';
                 
                 if presc_count = PRESCALE_MAX -1 then
                     presc_count     <= (others => '0');
                     ce              <= '1';
-                    clk_div_reg     <= not clk_div_reg;
                 else
                     presc_count     <= presc_count + 1;
                 end if;
@@ -81,7 +77,7 @@ begin
          end if;
      end process p_prescaler;
      
-     clk_div_out    <= clk_div_reg;
+--     clk_div_out    <= clk_div_reg;
      
      p_pwm_counter : process(clk)
      begin
